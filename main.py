@@ -5,7 +5,9 @@ Prints the formula and writes it to /output/entry.txt
 """
 import os
 
-ENTRY = """SUBJECT (pick one):
+ENTRY = """USE: fill {{blanks}} (2 min), pick 1 subject, delete the rest.
+
+SUBJECT (pick one):
 1. {{first_name}}, quick idea for {{company}}
 2. Saw {{trigger}} — thought of {{company}}
 3. {{outcome}} in {{timeframe}}?
@@ -13,17 +15,19 @@ ENTRY = """SUBJECT (pick one):
 
 Hi {{first_name}},
 
-Saw {{company}} {{trigger: just hired/launched/expanded ___}} — congrats. Most {{role}}s I speak with say {{pain_point}} quietly eats {{cost: hours/$ per week}}.
+Saw {{company}} {{trigger: just hired/launched/expanded ___}} — congrats. Most {{role}}s say {{pain_point}} eats {{cost: hours/$ per week}}.
 
 {{product}} helps teams like {{similar_company}} {{outcome: cut ___ by __%}} without {{objection: extra headcount / replacing your stack}}.
 
-Would you be open to a short call this week to see if it could help {{company}} too?
+Open to a 15-minute look Thu or Fri? I'll map exactly how it would work for {{company}} — and say so plainly if it wouldn't.
 
-Best,
-{{sender_name}}
+— {{sender_name}}, {{title}}
 
-FOLLOW-UP:
-Hi {{first_name}}, just following up on my note above. Happy to share more detail if useful.
+P.S. Not your patch? A pointer to the right person helps a lot.
+
+FOLLOW-UP (send 3 days later):
+Subject: Re: {{subject_above}}
+Hi {{first_name}}, floating this up. Want a 2-min teardown of how {{similar_company}} got {{outcome}}? No call needed — just reply "send" and it's yours.
 """
 
 
@@ -32,6 +36,15 @@ def self_check(text: str) -> None:
     assert text.strip()
     for n in ("1. ", "2. ", "3. ", "4. "):
         assert n in text, n
+    # One clear, low-friction CTA and a useful, dated follow-up.
+    assert "15-minute look Thu or Fri?" in text
+    assert "FOLLOW-UP (send 3 days later)" in text
+    assert 'reply "send"' in text
+    assert text.count("{{") >= 12  # enough blanks to tailor in seconds
+    # Subject variants stay phone-readable.
+    for line in text.splitlines():
+        if line[:3] in ("1. ", "2. ", "3. ", "4. "):
+            assert len(line) <= 55, line
     for section in ("SUBJECT", "FOLLOW-UP", "{{first_name}}", "{{company}}",
                     "{{product}}", "{{pain_point}}", "{{outcome}}", "{{trigger",
                     "{{cost:", "{{similar_company}}", "{{timeframe}}"):
